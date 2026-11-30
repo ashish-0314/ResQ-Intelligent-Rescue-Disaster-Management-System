@@ -1,0 +1,62 @@
+flowchart TB
+    Citizen["Citizen"]
+    Admin["Administrator"]
+    Rescue["Rescue Team"]
+    Facility["Hospital / Camp / Volunteer"]
+
+    P1(("1.0\nAuth & RBAC\nManagement"))
+    P2(("2.0\nIncident Intake &\nPrioritization"))
+    P3(("3.0\nVerification & AI\nAdvisory Review"))
+    P4(("4.0\nGeospatial Team\nAllocation"))
+    P5(("5.0\nMission Execution\n& Live GPS"))
+    P6(("6.0\nResource, Facility &\nVolunteer Mgmt"))
+    P7(("7.0\nNotifications &\nAnalytics"))
+
+    D1[("D1: Users & Profiles")]
+    D2[("D2: Incidents & Updates")]
+    D3[("D3: RescueTeams & Assignments")]
+    D4[("D4: Resources & Allocations")]
+    D5[("D5: Hospitals, Shelters, Volunteers")]
+    D6[("D6: Notifications & AuditLogs")]
+
+    Citizen -->|"Credentials"| P1
+    Admin -->|"Approvals"| P1
+    P1 <--> D1
+
+    Citizen -->|"SOS / Report + GPS + Images"| P2
+    P2 -->|"Saved Incident + Priority Score"| D2
+    P2 -->|"Emergency ID Confirmation"| Citizen
+    P2 -->|"New Alert Event"| P7
+
+    Admin -->|"Verify / Reject / Override / AI Trigger"| P3
+    D2 <--> P3
+    P3 -->|"Audit Record"| D6
+
+    Admin -->|"Request Ranked Teams & Assign"| P4
+    D2 --> P4
+    D3 <--> P4
+    P4 -->|"Dispatch Notification"| P7
+
+    Rescue -->|"Status Transitions + GPS Pings"| P5
+    D3 <--> P5
+    P5 -->|"Status Timeline Update"| D2
+    P5 -->|"Authorized Live GPS Broadcast"| Admin
+    P5 -->|"Assigned Team Progress"| Citizen
+
+    Facility -->|"Capacity / Stock / Task Updates"| P6
+    Admin -->|"Allocate / Transfer / Assign Tasks"| P6
+    P6 <--> D4
+    P6 <--> D5
+    P6 -->|"Low-Stock / Task Alert"| P7
+
+    P7 <--> D6
+    P7 -->|"Real-Time Alerts & KPI Dashboards"| Admin
+    P7 -->|"Status Alerts"| Citizen
+
+    style P1 fill:#f8fafc,stroke:#161b22
+    style P2 fill:#fef2f2,stroke:#c81e1e
+    style P3 fill:#f8fafc,stroke:#161b22
+    style P4 fill:#eff6ff,stroke:#1d4ed8
+    style P5 fill:#ecfdf5,stroke:#059669
+    style P6 fill:#fff7ed,stroke:#c2410c
+    style P7 fill:#f5f3ff,stroke:#6d28d9

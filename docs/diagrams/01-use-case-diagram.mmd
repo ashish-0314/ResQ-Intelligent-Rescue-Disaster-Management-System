@@ -1,0 +1,48 @@
+flowchart TB
+    Citizen(["Citizen"])
+    Admin(["Administrator"])
+    Rescue(["Rescue Team"])
+    Volunteer(["Volunteer"])
+    Hospital(["Hospital Admin"])
+    Shelter(["Relief Camp Admin"])
+
+    subgraph ResQ["ResQ – Intelligent Rescue & Disaster Management System"]
+        subgraph ModA["Citizen & Discovery"]
+            direction TB
+            UC1["UC-01: One-Tap SOS &\nEmergency Report"]
+            UC2["UC-02: Track Status &\nAssigned Team GPS"]
+            UC3["UC-03: Find Nearby\nHospitals & Shelters"]
+            UC1 ~~~ UC2 ~~~ UC3
+        end
+        subgraph ModB["Command Center & Intelligence"]
+            direction TB
+            UC4["UC-04: Verify / Reject &\nOverride Priority"]
+            UC5["UC-05: Invoke Advisory\nAI Triage & Trends"]
+            UC6["UC-06: Recommend &\nAssign Rescue Teams"]
+            UC7["UC-07: Approve Users,\nZones & Warnings"]
+            UC8["UC-08: Manage Inventory,\nAnalytics & Audit Logs"]
+            UC4 ~~~ UC5 ~~~ UC6 ~~~ UC7 ~~~ UC8
+        end
+        subgraph ModC["Field, Medical & Relief Operations"]
+            direction TB
+            UC9["UC-09: Accept / Progress\nMission & Send GPS"]
+            UC10["UC-10: Manage Roster\n& Equipment"]
+            UC11["UC-11: Accept & Complete\nVolunteer Tasks"]
+            UC12["UC-12: Update Hospital\nBeds & Ambulances"]
+            UC13["UC-13: Update Shelter\nOccupancy & Stock"]
+            UC9 ~~~ UC10 ~~~ UC11 ~~~ UC12 ~~~ UC13
+        end
+    end
+
+    Citizen --> ModA
+    Admin --> ModB
+    Rescue --> UC9
+    Rescue --> UC10
+    Volunteer --> UC11
+    Hospital --> UC12
+    Shelter --> UC13
+
+    style ResQ fill:#f8fafc,stroke:#334155,stroke-width:2px
+    style ModA fill:#fef2f2,stroke:#c81e1e
+    style ModB fill:#eff6ff,stroke:#1d4ed8
+    style ModC fill:#ecfdf5,stroke:#059669

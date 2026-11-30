@@ -1,0 +1,40 @@
+flowchart TD
+    Start(["Start: Citizen Needs Emergency Assistance"])
+    Choice{"One-Tap SOS or\nDetailed Report?"}
+    AutoGPS["Request Browser GPS Permission"]
+    GPSCheck{"GPS Acquired?"}
+    ManualPin["Citizen Pins Location on\nReact Leaflet Map"]
+    FillForm["Enter Category, Description, Affected/Injured,\nVulnerable Groups & Optional Images (<=5MB)"]
+    SubmitAPI["POST /api/incidents (JWT Authenticated)"]
+    Validate{"Server Validates\nFields, Coords & MIME?"}
+    ErrMsg["Display Validation Error\n(Never Show False SOS Confirmation)"]
+    GenID["Generate Unique Emergency ID (RESQ-YYYY-XXXX)\n& Compute 100-pt Priority Score"]
+    Persist["Save Incident + Initial IncidentUpdate\n+ AuditLog in MongoDB"]
+    NotifyAdmin["Emit Real-Time 'new_emergency' Alert\nto Admin Command Center via Socket.IO"]
+    AckCheck{"HTTP 201 Returned\nwith Emergency ID?"}
+    ShowConfirm["Render Confirmation Screen with\nEmergency ID & Live Tracker Link"]
+    End(["End: Incident Queued for Verification"])
+
+    Start --> Choice
+    Choice -->|"One-Tap SOS"| AutoGPS
+    Choice -->|"Detailed Report"| FillForm
+    FillForm --> AutoGPS
+    AutoGPS --> GPSCheck
+    GPSCheck -->|"Yes"| SubmitAPI
+    GPSCheck -->|"Denied / Unavailable"| ManualPin
+    ManualPin --> SubmitAPI
+    SubmitAPI --> Validate
+    Validate -->|"No (400)"| ErrMsg
+    ErrMsg --> FillForm
+    Validate -->|"Yes"| GenID
+    GenID --> Persist
+    Persist --> NotifyAdmin
+    NotifyAdmin --> AckCheck
+    AckCheck -->|"No / Network Fail"| ErrMsg
+    AckCheck -->|"Yes (201)"| ShowConfirm
+    ShowConfirm --> End
+
+    style Start fill:#161b22,color:#ffffff
+    style End fill:#059669,color:#ffffff
+    style ErrMsg fill:#fef2f2,stroke:#c81e1e
+    style ShowConfirm fill:#ecfdf5,stroke:#059669

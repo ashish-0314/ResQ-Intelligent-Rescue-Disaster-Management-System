@@ -1,0 +1,118 @@
+erDiagram
+    USER ||--o{ INCIDENT : reports
+    USER ||--o| RESCUE_TEAM : leads_account
+    USER ||--o| VOLUNTEER : registers_as
+    USER ||--o{ HOSPITAL : administers
+    USER ||--o{ SHELTER : manages
+    USER ||--o{ NOTIFICATION : receives
+    USER ||--o{ AUDIT_LOG : performs
+    USER ||--o{ HIGH_RISK_ZONE : publishes
+
+    INCIDENT ||--o{ ASSIGNMENT : dispatched_via
+    INCIDENT ||--o{ INCIDENT_UPDATE : tracks_timeline
+    INCIDENT ||--o{ RESOURCE_ALLOCATION : consumes
+    RESCUE_TEAM ||--o{ TEAM_MEMBER : includes
+    RESCUE_TEAM ||--o{ ASSIGNMENT : executes
+
+    RESOURCE ||--o{ RESOURCE_ALLOCATION : logged_in
+    SHELTER ||--o{ RESOURCE : stores
+    SHELTER ||--o{ RESOURCE_ALLOCATION : transfer_source_or_target
+
+    USER {
+        ObjectId _id PK
+        string email UK
+        string role
+        string verificationStatus
+        GeoJSON location
+    }
+    INCIDENT {
+        ObjectId _id PK
+        string emergencyId UK
+        ObjectId reporterId FK
+        string category
+        string status
+        string severity
+        GeoJSON location
+        ObjectId assignedTeamId FK
+    }
+    RESCUE_TEAM {
+        ObjectId _id PK
+        string teamCode UK
+        ObjectId userId FK
+        string specialization
+        string availabilityStatus
+        GeoJSON currentLocation
+    }
+    TEAM_MEMBER {
+        ObjectId _id PK
+        ObjectId teamId FK
+        string fullName
+        string role
+        string certification
+    }
+    ASSIGNMENT {
+        ObjectId _id PK
+        ObjectId incidentId FK
+        ObjectId teamId FK
+        ObjectId assignedBy FK
+        string status
+    }
+    RESOURCE {
+        ObjectId _id PK
+        string resourceCode UK
+        string category
+        number availableQuantity
+        ObjectId managedByShelterId FK
+    }
+    RESOURCE_ALLOCATION {
+        ObjectId _id PK
+        ObjectId resourceId FK
+        string type
+        ObjectId incidentId FK
+        number quantity
+    }
+    HOSPITAL {
+        ObjectId _id PK
+        string hospitalCode UK
+        ObjectId userId FK
+        number availableBeds
+        GeoJSON location
+    }
+    SHELTER {
+        ObjectId _id PK
+        string campCode UK
+        ObjectId userId FK
+        number currentOccupancy
+        GeoJSON location
+    }
+    VOLUNTEER {
+        ObjectId _id PK
+        string volunteerCode UK
+        ObjectId userId FK
+        boolean trainingCertified
+        string availabilityStatus
+    }
+    NOTIFICATION {
+        ObjectId _id PK
+        ObjectId recipientId FK
+        string type
+        boolean isRead
+    }
+    INCIDENT_UPDATE {
+        ObjectId _id PK
+        ObjectId incidentId FK
+        string newStatus
+        ObjectId updatedBy FK
+    }
+    AUDIT_LOG {
+        ObjectId _id PK
+        ObjectId actorId FK
+        string action
+        string entityType
+    }
+    HIGH_RISK_ZONE {
+        ObjectId _id PK
+        string name
+        string riskLevel
+        GeoJSON center
+    }

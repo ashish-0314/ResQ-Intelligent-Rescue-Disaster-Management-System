@@ -1,0 +1,39 @@
+flowchart LR
+    Citizen["Citizen\n(External Entity)"]
+    Admin["Administrator\n(External Entity)"]
+    Rescue["Rescue Team\n(External Entity)"]
+    Volunteer["Volunteer\n(External Entity)"]
+    Hospital["Hospital Admin\n(External Entity)"]
+    Shelter["Relief Camp Admin\n(External Entity)"]
+    ExtMap["OpenStreetMap / OSRM &\nOptional Gemini AI"]
+
+    P0(("0.0\nResQ Intelligent\nRescue & Disaster\nManagement System"))
+
+    Citizen -->|"SOS Alert, Emergency Report, GPS, Photos"| P0
+    P0 -->|"Emergency ID, Live Status, Team GPS, Nearby Facilities"| Citizen
+
+    Admin -->|"Verifications, Priority Overrides, Dispatch Orders, Warnings"| P0
+    P0 -->|"Live Tactical Map, Ranked Teams, Analytics, Audit Logs"| Admin
+
+    Rescue -->|"Mission Updates, Live GPS Telemetry, Completion Report"| P0
+    P0 -->|"Assigned Missions, Estimated OSRM Routes, Notifications"| Rescue
+
+    Volunteer -->|"Availability, Skills, Task Acceptance & Completion"| P0
+    P0 -->|"Verified Operational Tasks, Advisories"| Volunteer
+
+    Hospital -->|"Live Bed, ICU & Ambulance Availability"| P0
+    P0 -->|"Verification Status, Area Alerts"| Hospital
+
+    Shelter -->|"Occupancy, Food/Water Status, Camp Stock Transfers"| P0
+    P0 -->|"Low-Stock Alerts, Incoming Allocations"| Shelter
+
+    P0 <-->|"Map Tiles, Driving Routes, PII-Stripped AI Summaries"| ExtMap
+
+    style P0 fill:#161b22,stroke:#c81e1e,stroke-width:3px,color:#ffffff
+    style Citizen fill:#fef2f2,stroke:#c81e1e
+    style Admin fill:#f1f5f9,stroke:#161b22
+    style Rescue fill:#eff6ff,stroke:#1d4ed8
+    style Volunteer fill:#f5f3ff,stroke:#6d28d9
+    style Hospital fill:#ecfdf5,stroke:#059669
+    style Shelter fill:#fff7ed,stroke:#c2410c
+    style ExtMap fill:#f8fafc,stroke:#64748b,stroke-dasharray: 5 5

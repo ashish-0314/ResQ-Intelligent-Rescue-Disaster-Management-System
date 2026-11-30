@@ -1,0 +1,45 @@
+sequenceDiagram
+    autonumber
+    actor Citizen
+    participant API as Express REST & Socket.IO
+    participant DB as MongoDB
+    actor Admin as Admin Command Center
+    actor Team as Rescue Team
+
+    Citizen->>API: POST /api/incidents (SOS + GPS + Details)
+    API->>DB: Save Incident (submitted) + Priority Score + AuditLog
+    DB-->>API: Incident persisted (RESQ-2026-XXXX)
+    API-->>Citizen: 201 Created { emergencyId, priorityRecommendation }
+    API--)Admin: Socket notification:new (new_emergency)
+
+    Admin->>API: POST /api/incidents/:id/ai-analyze
+    API-->>Admin: Advisory Category, Severity & Summary
+    Admin->>API: PATCH /api/incidents/:id/verify (action: verify)
+    API->>DB: Update Incident -> awaiting_assignment
+    API--)Citizen: Socket notification:new (emergency_verified)
+
+    Admin->>API: GET /api/assignments/recommend/:id
+    API->>DB: $geoNear query on approved RescueTeams
+    API-->>Admin: Ranked teams with distance, match score & ETA
+
+    Admin->>API: POST /api/assignments (incidentId, teamId)
+    API->>DB: Lock RescueTeam (on_mission) + Create Assignment + team_assigned
+    API--)Team: Socket notification:new (team_assigned)
+    API--)Citizen: Socket notification:new (team_assigned)
+
+    Citizen->>API: Socket incident:join (authorized as owner)
+    Team->>API: PATCH /api/assignments/:id/status (accepted -> en_route)
+    API->>DB: Update Assignment & Incident -> team_en_route
+    API--)Citizen: Socket mission:status:updated (team_en_route)
+
+    loop Every 2.5s while mission active
+        Team->>API: Socket team:location:update (lat, lng)
+        API->>DB: Update RescueTeam.currentLocation
+        API--)Admin: Socket team:location:broadcast (admin:tracking)
+        API--)Citizen: Socket team:location:broadcast (incident room)
+    end
+
+    Team->>API: PATCH /api/assignments/:id/status (arrived -> rescue_in_progress -> completed)
+    API->>DB: Incident -> resolved, Team -> available, Save completionReport
+    API--)Admin: Socket mission:status:updated (trackingStopped: true)
+    API--)Citizen: Socket notification:new (rescue_completed)

@@ -1,0 +1,41 @@
+flowchart TD
+    Start(["Start: Verified Incident Awaiting Assignment"])
+    QueryRec["Admin Opens Dispatch Console\nGET /api/assignments/recommend/:incidentId"]
+    GeoNear["MongoDB $geoNear Finds Approved Teams\nWithin 100 km Radius"]
+    Score["Rank Candidates: Proximity + Specialization\n+ Availability + Capacity + Equipment + Priority"]
+    OSRM["Enrich Top 3 Candidates with OSRM\nDriving Distance & ETA (or Haversine Fallback)"]
+    Review["Admin Reviews Ranked Teams,\nScores & Reasons"]
+    Pick{"Selected Team\nAvailable?"}
+    ReassignCheck{"Admin Authorizes\nReassignment?"}
+    Conflict["409 Conflict: Prevent Double-Booking"]
+    AtomicLock["Atomically Lock Team (status = on_mission)\nCreate Assignment & Update Incident = team_assigned"]
+    Notify["Notify Rescue Team & Reporting Citizen\nvia Socket.IO + DB Notification"]
+    TeamDecision{"Rescue Team Accepts\nMission?"}
+    RejectReason["Team Submits Rejection Reason;\nRelease Team -> Available;\nIncident -> Awaiting Assignment"]
+    Execute["Mission Progression:\nAccepted -> En Route -> Arrived\n-> Rescue in Progress (+ Live GPS)"]
+    Complete["Submit Completion Report;\nIncident -> Resolved; Team -> Available;\nStop GPS Broadcast"]
+    End(["End: Mission Closed & Audited"])
+
+    Start --> QueryRec
+    QueryRec --> GeoNear
+    GeoNear --> Score
+    Score --> OSRM
+    OSRM --> Review
+    Review --> Pick
+    Pick -->|"Yes"| AtomicLock
+    Pick -->|"No (Busy)"| ReassignCheck
+    ReassignCheck -->|"No"| Conflict
+    Conflict --> Review
+    ReassignCheck -->|"Yes (allowReassign=true)"| AtomicLock
+    AtomicLock --> Notify
+    Notify --> TeamDecision
+    TeamDecision -->|"Declined"| RejectReason
+    RejectReason --> QueryRec
+    TeamDecision -->|"Accepted"| Execute
+    Execute --> Complete
+    Complete --> End
+
+    style Start fill:#161b22,color:#ffffff
+    style End fill:#059669,color:#ffffff
+    style Conflict fill:#fef2f2,stroke:#c81e1e
+    style AtomicLock fill:#eff6ff,stroke:#1d4ed8

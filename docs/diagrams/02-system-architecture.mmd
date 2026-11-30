@@ -1,0 +1,52 @@
+flowchart TB
+    subgraph ClientLayer["Presentation Layer (React 18 + Vite + Tailwind CSS)"]
+        UI["6 Role-Isolated Dashboards\n(Citizen, Admin, Rescue, Volunteer, Hospital, Shelter)"]
+        MapUI["React Leaflet Command Map\n(OpenStreetMap Tiles + Polylines)"]
+        ChartsUI["Recharts Analytics & KPI Views"]
+        AxiosClient["Axios REST Client\n(JWT Bearer Interceptor)"]
+        SocketClient["Socket.IO Real-Time Client\n(Live GPS + Alert Inbox)"]
+    end
+
+    subgraph ServerLayer["Application & Real-Time Layer (Node.js + Express.js + Socket.IO)"]
+        Security["Security Pipeline\n(Helmet, CORS, Rate Limiter, JWT Auth, RBAC Guard)"]
+        REST["Modular REST Controllers\n(13 API Routers + Multer Uploads + Swagger OpenAPI)"]
+        SocketMgr["Socket.IO Room Manager\n(user:, role:, admin:tracking, incident:)"]
+
+        subgraph Services["Domain Intelligence Services"]
+            PrioSvc["Priority Recommendation Engine\n(100-pt Explainable Scoring)"]
+            AllocSvc["Geospatial Allocation Engine\n($geoNear + Readiness Ranking)"]
+            RouteSvc["OSRM Routing Service\n(+ Safety Disclaimer + Fallback)"]
+            AiSvc["Advisory AI Service\n(PII Scrubber + Gemini / NLP Fallback)"]
+            AuditSvc["Audit & Notification Services"]
+        end
+    end
+
+    subgraph DataLayer["Data Persistence Layer"]
+        Mongo[("MongoDB 8.x + Mongoose ODM\n14 Collections + 2dsphere Indexes\nAtomic Updates / Optional Transactions")]
+        Uploads[("Validated Image Store\nserver/uploads/")]
+    end
+
+    subgraph External["External Services (Graceful Fallback Enabled)"]
+        OSM["OpenStreetMap Tile Server"]
+        OSRM["OSRM Public Routing Engine"]
+        Gemini["Google Gemini REST API (Optional)"]
+    end
+
+    UI --> AxiosClient
+    UI --> SocketClient
+    MapUI --> OSM
+    AxiosClient -->|"HTTPS / JSON"| Security
+    SocketClient <-->|"WebSocket + JWT"| SocketMgr
+    Security --> REST
+    REST --> Services
+    REST --> Uploads
+    Services --> Mongo
+    SocketMgr --> Mongo
+    RouteSvc -.->|"Driving Geometry"| OSRM
+    AiSvc -.->|"PII-Stripped Prompt"| Gemini
+
+    style ClientLayer fill:#f8fafc,stroke:#334155,stroke-width:2px
+    style ServerLayer fill:#ffffff,stroke:#161b22,stroke-width:2px
+    style Services fill:#fef2f2,stroke:#c81e1e,stroke-width:1.5px
+    style DataLayer fill:#eff6ff,stroke:#1d4ed8,stroke-width:2px
+    style External fill:#f1f5f9,stroke:#64748b,stroke-dasharray: 5 5

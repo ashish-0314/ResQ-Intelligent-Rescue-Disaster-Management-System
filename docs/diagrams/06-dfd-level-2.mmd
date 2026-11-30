@@ -1,0 +1,49 @@
+flowchart TB
+    Citizen["Citizen"]
+    Admin["Administrator"]
+    Rescue["Rescue Team"]
+    OSRM["OSRM Routing API"]
+    Gemini["Gemini API / Fallback"]
+
+    P21(("2.1\nValidate Input &\nUpload Media"))
+    P22(("2.2\nGenerate Unique\nEmergency ID"))
+    P23(("2.3\nCompute Priority\nRecommendation"))
+    P24(("2.4\nVerify & Optional\nAI Triage"))
+    P25(("2.5\n$geoNear Spatial\nTeam Ranking"))
+    P26(("2.6\nAtomic Team Lock\n& Dispatch"))
+
+    D_INC[("Incidents")]
+    D_UPD[("IncidentUpdates")]
+    D_TEAM[("RescueTeams")]
+    D_ASSG[("Assignments")]
+    D_NOTIF[("Notifications & AuditLogs")]
+
+    Citizen -->|"Form / SOS + Coordinates + Images"| P21
+    P21 -->|"Validated Payload"| P22
+    P22 -->|"RESQ-YYYY-XXXX"| P23
+    P23 -->|"Weighted Score + Reasons"| D_INC
+    P23 -->|"Initial Submitted Entry"| D_UPD
+    P23 -->|"201 Created + Emergency ID"| Citizen
+    P23 -->|"New SOS Alert"| D_NOTIF
+
+    Admin -->|"Verify / Override / AI Analyze"| P24
+    D_INC <--> P24
+    P24 <-.->|"PII-Scrubbed Text"| Gemini
+    P24 -->|"Awaiting Assignment"| D_UPD
+
+    Admin -->|"Request Recommendations"| P25
+    D_INC --> P25
+    D_TEAM -->|"Approved & Available Units"| P25
+    P25 <-.->|"ETA & Distance"| OSRM
+    P25 -->|"Ranked Candidates + Reasons"| Admin
+
+    Admin -->|"Confirm Team Selection"| P26
+    P26 -->|"Atomic Status=on_mission"| D_TEAM
+    P26 -->|"Create Assignment"| D_ASSG
+    P26 -->|"Update status=team_assigned"| D_INC
+    P26 -->|"Dispatch Alert"| D_NOTIF
+    P26 -->|"Mission Brief"| Rescue
+
+    style P23 fill:#fef2f2,stroke:#c81e1e
+    style P25 fill:#eff6ff,stroke:#1d4ed8
+    style P26 fill:#161b22,stroke:#161b22,color:#ffffff

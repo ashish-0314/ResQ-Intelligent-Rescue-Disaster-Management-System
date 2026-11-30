@@ -1,0 +1,46 @@
+flowchart LR
+    subgraph Core["Identity & Security"]
+        Users[("users\n(email UK, role,\n2dsphere)")]
+        AuditLogs[("auditlogs\n(actorId -> users,\ncreatedAt idx)")]
+        Notifications[("notifications\n(recipientId -> users,\nisRead idx)")]
+    end
+
+    subgraph Dispatch["Emergency & Dispatch Core"]
+        Incidents[("incidents\n(emergencyId UK,\nreporterId -> users,\n2dsphere)")]
+        IncidentUpdates[("incidentupdates\n(incidentId -> incidents,\nupdatedBy -> users)")]
+        Assignments[("assignments\n(incidentId -> incidents,\nteamId -> rescueteams,\nassignedBy -> users)")]
+        RescueTeams[("rescueteams\n(teamCode UK,\nuserId -> users UK,\n2dsphere)")]
+        TeamMembers[("teammembers\n(teamId -> rescueteams)")]
+    end
+
+    subgraph Relief["Facilities, Relief & Hazards"]
+        Hospitals[("hospitals\n(hospitalCode UK,\nuserId -> users,\n2dsphere)")]
+        Shelters[("shelters\n(campCode UK,\nuserId -> users,\n2dsphere)")]
+        Resources[("resources\n(resourceCode UK,\nmanagedByShelterId -> shelters,\n2dsphere)")]
+        ResourceAllocations[("resourceallocations\n(resourceId -> resources,\nincidentId -> incidents,\nsource/targetShelterId -> shelters)")]
+        Volunteers[("volunteers\n(volunteerCode UK,\nuserId -> users UK,\ntasks[] embedded)")]
+        HighRiskZones[("highriskzones\n(createdBy -> users,\n2dsphere center)")]
+    end
+
+    Users -->|"1:N"| Incidents
+    Users -->|"1:1"| RescueTeams
+    Users -->|"1:1"| Volunteers
+    Users -->|"1:N"| Hospitals
+    Users -->|"1:N"| Shelters
+    Users -->|"1:N"| Notifications
+    Users -->|"1:N"| AuditLogs
+    Users -->|"1:N"| HighRiskZones
+
+    Incidents -->|"1:N"| IncidentUpdates
+    Incidents -->|"1:N"| Assignments
+    RescueTeams -->|"1:N"| Assignments
+    RescueTeams -->|"1:N"| TeamMembers
+
+    Shelters -->|"1:N"| Resources
+    Resources -->|"1:N"| ResourceAllocations
+    Incidents -.->|"optional ref"| ResourceAllocations
+    Shelters -.->|"transfer ref"| ResourceAllocations
+
+    style Core fill:#f8fafc,stroke:#334155
+    style Dispatch fill:#fef2f2,stroke:#c81e1e
+    style Relief fill:#ecfdf5,stroke:#059669
